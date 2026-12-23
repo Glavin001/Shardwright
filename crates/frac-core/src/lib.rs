@@ -1,5 +1,6 @@
 //! Core data model, identifiers, errors, settings and determinism utilities.
 
+pub mod clock;
 pub mod determinism;
 pub mod error;
 pub mod ids;

@@ -246,7 +246,7 @@ impl Frame {
 /// Clip a closed solid by a plane. Returns (positive side, negative side,
 /// cap area); `None` when the cap could not be triangulated.
 pub fn clip(s: &Solid, pl: &Plane) -> Option<(Solid, Solid, f64)> {
-    let t0 = std::time::Instant::now();
+    let t0 = frac_core::clock::Instant::now();
     let r = clip_inner(s, pl, true);
     N_CLIP.fetch_add(1, AO::Relaxed);
     T_CLIP.fetch_add(t0.elapsed().as_nanos() as u64, AO::Relaxed);
@@ -259,7 +259,7 @@ pub fn clip(s: &Solid, pl: &Plane) -> Option<(Solid, Solid, f64)> {
 /// the convex hull of the cut section), which is all the Rv-based search
 /// needs; they are never used as final parts.
 fn clip_fast(s: &Solid, pl: &Plane) -> Option<(Solid, Solid, f64)> {
-    let t0 = std::time::Instant::now();
+    let t0 = frac_core::clock::Instant::now();
     let r = clip_inner(s, pl, false);
     N_CLIP.fetch_add(1, AO::Relaxed);
     T_CLIP.fetch_add(t0.elapsed().as_nanos() as u64, AO::Relaxed);
@@ -757,7 +757,7 @@ pub fn stored_hull_is_convex(verts: &[DVec3], faces: &[Vec<u32>]) -> bool {
 
 /// Hull volume only (MCTS rewards need nothing else).
 fn hull_volume(points: &[DVec3]) -> f64 {
-    let t0 = std::time::Instant::now();
+    let t0 = frac_core::clock::Instant::now();
     let r = convex_hull_fast(points)
         .map(|m| m.signed_volume().max(0.0))
         .unwrap_or(0.0);
@@ -1968,7 +1968,7 @@ impl MergeCtx<'_> {
 
     /// Surface samples covered by the hull: max distance to its boundary.
     fn in_term(poly: &ConvexPolytope, samples: &[&[DVec3]]) -> f64 {
-        let t0 = std::time::Instant::now();
+        let t0 = frac_core::clock::Instant::now();
         let planes: Vec<(DVec3, f64)> = poly.faces.iter().map(|(h, _)| (h.n, h.d)).collect();
         let nf = planes.len();
         let mut worst: f64 = 0.0;
@@ -2030,7 +2030,7 @@ impl MergeCtx<'_> {
     /// Lower bound of a merge cost from the merged hull (Rv, covered-surface
     /// term, the parts' own costs) and the hull.
     pub fn stage1(&self, a: &Piece, b: &Piece) -> Option<(f64, Ch)> {
-        let t0 = std::time::Instant::now();
+        let t0 = frac_core::clock::Instant::now();
         let mut pts = a.pts.clone();
         pts.extend_from_slice(&b.pts);
         let ch = hull_tri(&pts)?;
@@ -2055,7 +2055,7 @@ impl MergeCtx<'_> {
         if self.upstream_density.is_some() {
             return c1;
         }
-        let t2 = std::time::Instant::now();
+        let t2 = frac_core::clock::Instant::now();
         N_STAGE2.fetch_add(1, AO::Relaxed);
         let mut c = c1;
         if self.intrusion_k > 0.0 && !self.foreign.is_empty() {
@@ -3059,7 +3059,7 @@ mod bench {
                 pts.push(DVec3::new(u, v, z + 0.02));
             }
         }
-        let t = std::time::Instant::now();
+        let t = frac_core::clock::Instant::now();
         let mut v = 0.0;
         for _ in 0..1000 {
             v += hull_volume(&pts);
@@ -3088,7 +3088,7 @@ mod bench {
             })
             .collect();
         let nv: usize = cells.iter().map(|c| c.len()).sum();
-        let t = std::time::Instant::now();
+        let t = frac_core::clock::Instant::now();
         let mut n = 0;
         for k in 0..cells.len() - 1 {
             let mut pts = cells[k].clone();
@@ -3102,7 +3102,7 @@ mod bench {
             2 * nv / cells.len(),
             t.elapsed() / (20 * (cells.len() as u32 - 1))
         );
-        let t = std::time::Instant::now();
+        let t = frac_core::clock::Instant::now();
         for k in 0..cells.len() - 1 {
             let mut pts = cells[k].clone();
             pts.extend_from_slice(&cells[k + 1]);
@@ -3114,7 +3114,7 @@ mod bench {
             "quickhull of 2 cells: {:?} each ({n})",
             t.elapsed() / (20 * (cells.len() as u32 - 1))
         );
-        let t = std::time::Instant::now();
+        let t = frac_core::clock::Instant::now();
         for k in 0..cells.len() - 1 {
             let mut pts = cells[k].clone();
             pts.extend_from_slice(&cells[k + 1]);

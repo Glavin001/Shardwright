@@ -47,7 +47,7 @@ static T_S_COARSEN: AtomicU64 = AtomicU64::new(0);
 static T_O_LIMIT: AtomicU64 = AtomicU64::new(0);
 static T_O_CONVEX: AtomicU64 = AtomicU64::new(0);
 static N_O_REBUILD: AtomicU64 = AtomicU64::new(0);
-fn tadd(c: &AtomicU64, t: std::time::Instant) {
+fn tadd(c: &AtomicU64, t: frac_core::clock::Instant) {
     c.fetch_add(t.elapsed().as_nanos() as u64, AO::Relaxed);
 }
 
@@ -505,7 +505,7 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
     let want_level = |l: usize| p.levels.is_empty() || p.levels.contains(&(l as u8));
     let profile = std::env::var("FRAC_PROFILE").is_ok();
     // ---- atoms (convex cells, CoACD parts of non-convex cells)
-    let ta = std::time::Instant::now();
+    let ta = frac_core::clock::Instant::now();
     let cidx = CellIndex::new(asset);
     let per_cell: Vec<Vec<Atom>> = (0..asset.cells.len() as u32)
         .into_par_iter()
@@ -557,7 +557,7 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
         p.levels.iter().copied().min().unwrap_or(0) as usize
     };
     for level in (coarsest..nl).rev() {
-        let tl = std::time::Instant::now();
+        let tl = frac_core::clock::Instant::now();
         let r = h.level_ranges[level].clone();
         let (n_convex, n_particle, n_decomp) =
             (AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0));
@@ -627,7 +627,7 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
                     r.len() == 1 && atoms[r.start as usize].own == 0.0
                 };
                 if convex_cell { &n_convex } else { &n_decomp }.fetch_add(1, AO::Relaxed);
-                let tm = std::time::Instant::now();
+                let tm = frac_core::clock::Instant::now();
                 let mut pieces: Vec<Piece> = if level == nl - 1 || f.children.is_empty() {
                     cells
                         .iter()
@@ -651,10 +651,10 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
                 }
                 let g = frag_geom(asset, &cidx, f, p);
                 tadd(&T_MESH, tm);
-                let tmg = std::time::Instant::now();
+                let tmg = frac_core::clock::Instant::now();
                 assign_samples(&g, &mut pieces, &atoms);
                 tadd(&T_S_SAMPLES, tmg);
-                let t1 = std::time::Instant::now();
+                let t1 = frac_core::clock::Instant::now();
                 let q = MeshQuery::new(&g.mesh);
                 let foreign: Vec<coacd::Foreign> = nbr_frags
                     .get(&fi)
@@ -709,7 +709,7 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
                 let budget = p.max_hulls.max(1);
                 // very many pieces (large coarse fragments): cheap pre-merge
                 let limit = budget.saturating_mul(16).max(64);
-                let t1 = std::time::Instant::now();
+                let t1 = frac_core::clock::Instant::now();
                 let pieces = if pieces.len() > limit {
                     coacd::coarsen(pieces, limit, &adjacent)
                 } else {
@@ -818,7 +818,7 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
         }
     }
     // ---- non-overlap enforcement per level, then margin shrink
-    let tn = std::time::Instant::now();
+    let tn = frac_core::clock::Instant::now();
     let mut hull_recs: Vec<Vec<HullRec>> = outs
         .into_iter()
         .map(|o| o.map(|o| o.hulls).unwrap_or_default())
@@ -850,7 +850,7 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
         );
     }
     // output (per fragment in parallel, concatenated in fragment order)
-    let to = std::time::Instant::now();
+    let to = frac_core::clock::Instant::now();
     let per_frag: Vec<Vec<Hull>> = hull_recs
         .par_iter()
         .enumerate()
@@ -864,19 +864,19 @@ pub fn build_hulls(asset: &Asset, p: &CollisionParams) -> (Vec<Hull>, Vec<std::o
                 if rec.poly.is_empty() {
                     continue;
                 }
-                let t1 = std::time::Instant::now();
+                let t1 = frac_core::clock::Instant::now();
                 let s = rec.poly.shrunk(p.margin);
                 let s = if s.is_empty() { rec.poly.clone() } else { s };
                 tadd(&T_O_SHRINK, t1);
                 // clipping and shrinking can add vertices: re-apply the cap
                 // (inner approximation, keeps the separation)
-                let t1 = std::time::Instant::now();
+                let t1 = frac_core::clock::Instant::now();
                 let s = cap_shrunk(&rec.poly, &s, p.max_hull_vertices);
                 let mut hull = to_hull(FragmentId(fi as u32), &s);
                 tadd(&T_O_LIMIT, t1);
                 // sliver faces (near-duplicate vertices from clipping) have
                 // unreliable planes: rebuild from significant vertices only
-                let t1 = std::time::Instant::now();
+                let t1 = frac_core::clock::Instant::now();
                 let scale = s.scale().max(1e-300);
                 for eps in [1e-7, 1e-6, 1e-5, 1e-4, 1e-3] {
                     if coacd::stored_hull_is_convex(&hull.vertices, &hull.faces) {
@@ -1255,7 +1255,7 @@ fn separate_within(recs: &mut [HullRec], atoms: &[Atom], cap: f64) {
 /// touches) are resolved concurrently, which gives the same result as the
 /// sequential order.
 fn separate_level(asset: &Asset, level: u8, recs: &mut [Vec<HullRec>], atoms: &[Atom]) {
-    let t0 = std::time::Instant::now();
+    let t0 = frac_core::clock::Instant::now();
     let bonds: Vec<&Bond> = asset
         .level_bonds(level)
         .filter(|b| matches!(b.b, FragmentOrWorld::Fragment(_)))

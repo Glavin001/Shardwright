@@ -25,6 +25,7 @@ it deliberately differs. The validation results live in
 | `frac-validate` | Hard gates, scorecard metrics, reference bond-network solver |
 | `frac-pipeline` | Stage orchestration, assembly, Level-1, export, report, oracle export |
 | `frac-cli` | `prefracture bake / validate / inspect / diff / patterns / gen-bench` |
+| `frac-web` | the convex splitter of `frac-collision` as a WebAssembly module for web pages |
 
 ## Geometry kernel: exact, symbolic, no Manifold FFI
 
