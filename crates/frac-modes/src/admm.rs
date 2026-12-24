@@ -253,7 +253,7 @@ impl Admm {
         };
         let nr = pb.b_act.n_rows;
         if debug_enabled() {
-            let t = std::time::Instant::now();
+            let t = frac_core::clock::Instant::now();
             let mut v = vec![1.0; pb.n];
             let mut w = SolveWork::default();
             for _ in 0..20 {
@@ -374,7 +374,7 @@ impl Admm {
         out: &mut Step,
         w: &mut Work,
     ) {
-        let t0 = std::time::Instant::now();
+        let t0 = frac_core::clock::Instant::now();
         self.step_inner(pb, cs, x, st, out, w);
         STEP_NS.with(|c| c.set(c.get() + t0.elapsed().as_nanos() as u64));
     }
@@ -410,7 +410,7 @@ impl Admm {
         }
         let r = &mut w.r;
         self.bt.matvec(&out.yn, r);
-        let ts = std::time::Instant::now();
+        let ts = frac_core::clock::Instant::now();
         self.chol.solve_in_place_work(r, &mut w.chol);
         SOLVE_NS.with(|c| c.set(c.get() + ts.elapsed().as_nanos() as u64));
         let mc = cs.rows.len();
@@ -508,7 +508,7 @@ impl Admm {
         let mut st = self.settings;
         st.eps_rel = eps_rel.max(st.eps_rel);
         st.eps_abs = st.eps_abs.max(1e-3 * eps_rel);
-        let t_start = std::time::Instant::now();
+        let t_start = frac_core::clock::Instant::now();
         let mut cs = self.constraints(persistent, current, rhs)?;
         let mem = st.anderson;
         let len = self.state_len(nr);

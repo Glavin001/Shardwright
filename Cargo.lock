@@ -677,6 +677,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "875488b8711a968268c7cf5d139578713097ca4635a76044e8fe8eedf831d07e"
 
 [[package]]
+name = "frac-assemble"
+version = "0.1.0"
+dependencies = [
+ "frac-bonds",
+ "frac-cells",
+ "frac-core",
+ "frac-fem",
+ "frac-geom",
+ "frac-hierarchy",
+ "frac-material",
+ "frac-modes",
+ "rayon",
+]
+
+[[package]]
 name = "frac-bonds"
 version = "0.1.0"
 dependencies = [
@@ -852,6 +867,7 @@ version = "0.1.0"
 dependencies = [
  "clarabel",
  "faer",
+ "frac-core",
  "frac-fem",
  "frac-geom",
  "glam",
@@ -879,6 +895,7 @@ dependencies = [
 name = "frac-pipeline"
 version = "0.1.0"
 dependencies = [
+ "frac-assemble",
  "frac-bonds",
  "frac-cells",
  "frac-collision",
@@ -889,7 +906,6 @@ dependencies = [
  "frac-ingest",
  "frac-io",
  "frac-material",
- "frac-modes",
  "frac-render",
  "frac-validate",
  "glam",
@@ -936,8 +952,13 @@ dependencies = [
 name = "frac-web"
 version = "0.1.0"
 dependencies = [
+ "frac-assemble",
+ "frac-bonds",
+ "frac-cells",
  "frac-collision",
+ "frac-core",
  "frac-geom",
+ "frac-material",
  "getrandom 0.2.17",
 ]
 

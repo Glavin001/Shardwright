@@ -1,6 +1,6 @@
 [package]
 name = "frac-web"
-description = "Convex decomposition as a WebAssembly module for browsers and Node"
+description = "Convex decomposition and weak-spot search as a WebAssembly module for browsers and Node"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,13 @@ license.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+frac-assemble.workspace = true
+frac-bonds.workspace = true
+frac-cells.workspace = true
 frac-collision.workspace = true
+frac-core.workspace = true
 frac-geom.workspace = true
+frac-material.workspace = true
 
 # `rand` pulls this in. Every random stream here is seeded, so the module
 # needs no entropy source; the custom hook only makes the target build.

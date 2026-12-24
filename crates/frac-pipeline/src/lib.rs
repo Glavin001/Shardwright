@@ -6,12 +6,11 @@
 //! runs in parallel with results collected in index order, so outputs are
 //! deterministic.
 
-pub mod assemble;
 pub mod export;
-pub mod level1;
-pub mod manifold;
 pub mod oracle;
 pub mod report;
+
+pub use frac_assemble::{assemble, level1, manifold};
 
 use assemble::{BuiltComponent, add_anchors, add_contacts, assemble, asset_bbox};
 use frac_cells::cellset::{CellSet, CellSetParams};

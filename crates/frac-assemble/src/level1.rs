@@ -300,7 +300,7 @@ fn run_modes(
     target: usize,
 ) -> Result<Level1Result, String> {
     let s = cfg.settings;
-    let t_start = std::time::Instant::now();
+    let t_start = frac_core::clock::Instant::now();
     // analysis resolution: tet edge <= ratio * median analysis cell diameter
     let mut diam: Vec<f64> = asset.analysis_cells
         [comp.analysis_cells.start as usize..comp.analysis_cells.end as usize]
@@ -394,7 +394,8 @@ fn run_modes(
             eprintln!("FRAC_MODES_DUMP: cannot write {}: {e}", path.display());
         }
     }
-    let t_modes = std::time::Instant::now();
+    let t_setup = t_start.elapsed();
+    let t_modes = frac_core::clock::Instant::now();
     let out = frac_modes::compute_modes(&input)?;
     if std::env::var_os("FRAC_LOG").is_some() {
         let stages: Vec<String> = out
@@ -410,7 +411,7 @@ fn run_modes(
             mesh.tets.len(),
             out.n_dofs,
             out.solver_used,
-            (t_modes - t_start).as_secs_f64(),
+            t_setup.as_secs_f64(),
             t_modes.elapsed().as_secs_f64(),
             stages.join(", ")
         );

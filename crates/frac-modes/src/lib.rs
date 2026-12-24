@@ -102,7 +102,19 @@
 //! [`compute_modes_with`] to force a discretization.
 
 mod admm;
+#[cfg(feature = "clarabel")]
 mod clarabel_solver;
+/// Stands in for the solver that was left out of this build.
+#[cfg(not(feature = "clarabel"))]
+mod clarabel_solver {
+    pub(crate) fn solve(
+        _: &crate::problem::Problem,
+        _: &[&[f64]],
+        _: &[f64],
+    ) -> Result<crate::SubResult, String> {
+        Err("built without Clarabel".into())
+    }
+}
 pub mod dump;
 mod level1;
 pub mod problem;
@@ -112,8 +124,8 @@ pub use level1::{
     Level1, adjusted_rand_index, segment_from_jumps, segment_level1, segment_level1_balanced,
 };
 
+use frac_core::clock::Instant;
 use problem::{Problem, mdot};
-use std::time::Instant;
 
 /// Free-DOF threshold below which [`Solver::Auto`] uses Clarabel.
 pub const AUTO_CLARABEL_MAX_DOFS: usize = 3000;
@@ -427,6 +439,7 @@ fn compute_modes_impl(
     };
     let use_clarabel = match p.solver {
         Solver::Clarabel => true,
+        _ if !cfg!(feature = "clarabel") => false,
         Solver::Admm => false,
         // full and translational: Clarabel for small problems; reduced P1:
         // hybrid ADMM (loose ADMM ICCM iterations + Clarabel confirmation
@@ -451,7 +464,8 @@ fn compute_modes_impl(
         timings.push(("admm_factor".into(), t_f.elapsed().as_secs_f64() * 1e3));
     }
     let t_iccm = Instant::now();
-    let hybrid = disc != Discretization::Full || pb.n <= HYBRID_CONFIRM_MAX_DOFS;
+    let hybrid = cfg!(feature = "clarabel")
+        && (disc != Discretization::Full || pb.n <= HYBRID_CONFIRM_MAX_DOFS);
     let res = iccm(&pb, &p, &mut backend, hybrid)?;
     timings.push(("iccm".into(), t_iccm.elapsed().as_secs_f64() * 1e3));
     let mut solver_used = match &backend {

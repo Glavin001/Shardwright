@@ -163,7 +163,7 @@ pub(crate) fn build_full(
     if !(p.omega >= 0.0 && p.omega.is_finite()) {
         return Err("omega must be finite and non-negative".into());
     }
-    let t0 = std::time::Instant::now();
+    let t0 = frac_core::clock::Instant::now();
 
     // ---- continuous eigenproblem (initialization), physical units ----
     let unanchored = input.anchored_vertices.is_empty();
@@ -184,7 +184,7 @@ pub(crate) fn build_full(
         timings.push(("eigen_init".into(), t0.elapsed().as_secs_f64() * 1e3));
         (evals, evecs)
     };
-    let t1 = std::time::Instant::now();
+    let t1 = frac_core::clock::Instant::now();
 
     // ---- exploded nodes: one per (vertex, cell) pair ----
     let mut pairs: Vec<(u32, u32)> = Vec::with_capacity(4 * nt);

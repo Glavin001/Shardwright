@@ -19,7 +19,8 @@ frac-material = { path = "crates/frac-material" }
 frac-ingest = { path = "crates/frac-ingest" }
 frac-cells = { path = "crates/frac-cells" }
 frac-fem = { path = "crates/frac-fem" }
-frac-modes = { path = "crates/frac-modes" }
+frac-modes = { path = "crates/frac-modes", default-features = false }
+frac-assemble = { path = "crates/frac-assemble", default-features = false }
 frac-hierarchy = { path = "crates/frac-hierarchy" }
 frac-bonds = { path = "crates/frac-bonds" }
 frac-collision = { path = "crates/frac-collision" }

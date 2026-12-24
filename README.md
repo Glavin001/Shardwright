@@ -790,7 +790,7 @@ The glTF gate uses Node with the Khronos validator in `tools/gltf_validate`.
 | Path | Contents |
 |---|---|
 | `crates/` | the 17 workspace crates, `frac-core` … `frac-cli` (crate map in [`docs/DESIGN.md`](docs/DESIGN.md)) |
-| `crates/frac-web/` | convex decomposition as a WebAssembly module ([how to use it](crates/frac-web/README.md)) |
+| `crates/frac-web/` | convex decomposition and weak-spot search as a WebAssembly module ([how to use it](crates/frac-web/README.md)) |
 | `schemas/` | FlatBuffers schemas (`frac.fbs`, `fracpat.fbs`) and TypeScript bindings |
 | `benchmarks/` | benchmark assets (11 + 3 held-out) and configs |
 | `tools/harness/` | oracles: Kratos FEM bond fidelity, scikit-fem modal, CoACD differential, Rankine crack oracle |
