@@ -1,0 +1,18 @@
+[package]
+name = "frac-web"
+description = "Convex decomposition as a WebAssembly module for browsers and Node"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+frac-collision.workspace = true
+frac-geom.workspace = true
+
+# `rand` pulls this in. Every random stream here is seeded, so the module
+# needs no entropy source; the custom hook only makes the target build.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+getrandom = { version = "0.2", features = ["custom"] }

@@ -137,7 +137,9 @@ if [ ! -x "$ORACLES/voro_oracle" ]; then
     git clone -q https://github.com/chr1shr/voro.git "$ORACLES/voro"
     git -C "$ORACLES/voro" checkout -q "$VORO_COMMIT"
   fi
-  g++ -O2 -I"$ORACLES/voro/src" "$ROOT/tools/oracles/voro_oracle.cc" "$ORACLES/voro/src/voro++.cc" -o "$ORACLES/voro_oracle"
+  # the frozen output is compared to the last digit, so no compiler default
+  # (such as -march=x86-64-v3) may merge a multiplication and an addition
+  g++ -O2 -ffp-contract=off -I"$ORACLES/voro/src" "$ROOT/tools/oracles/voro_oracle.cc" "$ORACLES/voro/src/voro++.cc" -o "$ORACLES/voro_oracle"
 fi
 
 # ---- fracture-modes reference oracle (optional, off by default) ------------

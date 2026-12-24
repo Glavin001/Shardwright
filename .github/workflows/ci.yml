@@ -21,6 +21,11 @@ jobs:
         run: RUSTFLAGS="-D warnings" cargo build --release --workspace
       - name: Tests
         run: cargo test --release --workspace
+      - name: Browser module
+        run: |
+          rustup target add wasm32-unknown-unknown
+          crates/frac-web/build.sh out/frac_web.wasm
+          node crates/frac-web/check.mjs out/frac_web.wasm
       - name: Determinism (two processes, 1 vs 4 threads)
         run: HASHES=determinism-${{ matrix.os }}.sha256 tools/ci/determinism.sh
       - uses: actions/upload-artifact@v4
