@@ -23,9 +23,10 @@ it deliberately differs. The validation results live in
 | `frac-io` | glTF/OBJ/PLY/STL import; glTF export (`MSFT_lod`, `EXT_meshopt_compression`); FlatBuffers `.fracphys`; JSON debug |
 | `frac-patterns` | Runtime pattern library `.fracpat` (M5) |
 | `frac-validate` | Hard gates, scorecard metrics, reference bond-network solver |
-| `frac-pipeline` | Stage orchestration, assembly, Level-1, export, report, oracle export |
+| `frac-assemble` | From cells to structural fragments: asset assembly with typed interfaces, Level-1 by fracture modes, manifold repair |
+| `frac-pipeline` | Stage orchestration, export, report, oracle export |
 | `frac-cli` | `prefracture bake / validate / inspect / diff / patterns / gen-bench` |
-| `frac-web` | the convex splitter of `frac-collision` as a WebAssembly module for web pages |
+| `frac-web` | the convex splitter of `frac-collision`, and the weak spots of a single part (cells, fracture modes, bonds, hulls), as a WebAssembly module for web pages |
 
 ## Geometry kernel: exact, symbolic, no Manifold FFI
 

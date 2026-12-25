@@ -5,12 +5,18 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+default = ["clarabel"]
+# the interior-point solver; without it every problem is solved by ADMM
+clarabel = ["dep:clarabel"]
+
 [dependencies]
+frac-core.workspace = true
 frac-fem.workspace = true
 frac-geom.workspace = true
 glam.workspace = true
 faer.workspace = true
-clarabel.workspace = true
+clarabel = { workspace = true, optional = true }
 rand.workspace = true
 rand_chacha.workspace = true
 libm.workspace = true

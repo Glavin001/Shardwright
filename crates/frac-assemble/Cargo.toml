@@ -1,0 +1,22 @@
+[package]
+name = "frac-assemble"
+description = "From cells to structural fragments: typed interfaces, Level-1 segmentation by fracture modes, manifold repair"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["clarabel"]
+# the interior-point solver of the fracture modes (see frac-modes)
+clarabel = ["frac-modes/clarabel"]
+
+[dependencies]
+frac-core.workspace = true
+frac-geom.workspace = true
+frac-material.workspace = true
+frac-cells.workspace = true
+frac-fem.workspace = true
+frac-modes.workspace = true
+frac-hierarchy.workspace = true
+frac-bonds.workspace = true
+rayon.workspace = true

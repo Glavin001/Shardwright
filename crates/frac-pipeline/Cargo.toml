@@ -12,7 +12,7 @@ frac-material.workspace = true
 frac-ingest.workspace = true
 frac-cells.workspace = true
 frac-fem.workspace = true
-frac-modes.workspace = true
+frac-assemble = { workspace = true, features = ["clarabel"] }
 frac-hierarchy.workspace = true
 frac-bonds.workspace = true
 frac-collision.workspace = true
